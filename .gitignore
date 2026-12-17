@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# Reports & local artifacts
+reports/
+*.md.out
+*.json.out
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
