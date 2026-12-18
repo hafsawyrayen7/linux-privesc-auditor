@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 from privesc_auditor.checks import run_all_checks
+from privesc_auditor.checks.path_hijack import run_path_hijack_checks
 from privesc_auditor.checks.permissions import inspect_file_permissions
 from privesc_auditor.models import Finding, Severity
 from privesc_auditor.reporter import format_json, format_markdown, format_terminal
@@ -80,6 +81,22 @@ class AuditorTests(unittest.TestCase):
                 remediation="Test remediation.",
             )
             self.assertEqual(findings, [])
+
+    def test_path_hijack_flags_dot_and_writable_dir(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            findings = run_path_hijack_checks(path_value=f".:{tmpdir}")
+            check_ids = {f.check_id for f in findings}
+            self.assertIn("PATH-001", check_ids)
+            self.assertIn("PATH-002", check_ids)
+
+    def test_path_hijack_ignores_read_only_dir(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            os.chmod(tmpdir, 0o555)
+            try:
+                findings = run_path_hijack_checks(path_value=tmpdir)
+                self.assertEqual(findings, [])
+            finally:
+                os.chmod(tmpdir, 0o755)
 
 
 if __name__ == "__main__":

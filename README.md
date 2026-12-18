@@ -24,6 +24,7 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │   ├── reporter.py         # Terminal, JSON, and Markdown report generation
 │   └── checks/
 │       ├── __init__.py
+│       ├── path_hijack.py  # Check $PATH for '.' or writable directories
 │       ├── permissions.py  # Check sensitive file permissions (/etc/passwd, etc.)
 │       └── system_info.py  # Starter check: OS, kernel, and user context
 ├── tests/
