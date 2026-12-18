@@ -1,9 +1,12 @@
 """Unit tests for Linux PrivEsc & Hardening Auditor."""
 
 import json
+import os
+import tempfile
 import unittest
 
 from privesc_auditor.checks import run_all_checks
+from privesc_auditor.checks.permissions import inspect_file_permissions
 from privesc_auditor.models import Finding, Severity
 from privesc_auditor.reporter import format_json, format_markdown, format_terminal
 
@@ -41,6 +44,42 @@ class AuditorTests(unittest.TestCase):
         parsed_json = json.loads(format_json(sample))
         self.assertEqual(parsed_json["total_findings"], 1)
         self.assertEqual(parsed_json["findings"][0]["severity"], "HIGH")
+
+    def test_permissions_check_flags_world_writable_and_readable(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            target = os.path.join(tmpdir, "fake_shadow")
+            with open(target, "w", encoding="utf-8") as handle:
+                handle.write("root:*:19000:0:99999:7:::\n")
+            os.chmod(target, 0o666)
+
+            findings = inspect_file_permissions(
+                path=target,
+                check_id="PERM-TEST",
+                mitre_id="T1003.008",
+                flag_if_readable=True,
+                description="Test description.",
+                remediation="Test remediation.",
+            )
+            check_ids = {f.check_id for f in findings}
+            self.assertIn("PERM-TEST-W", check_ids)
+            self.assertIn("PERM-TEST-R", check_ids)
+
+    def test_permissions_check_allows_read_only_when_read_ok(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            target = os.path.join(tmpdir, "fake_passwd")
+            with open(target, "w", encoding="utf-8") as handle:
+                handle.write("root:x:0:0:root:/root:/bin/bash\n")
+            os.chmod(target, 0o444)
+
+            findings = inspect_file_permissions(
+                path=target,
+                check_id="PERM-TEST",
+                mitre_id="T1098",
+                flag_if_readable=False,
+                description="Test description.",
+                remediation="Test remediation.",
+            )
+            self.assertEqual(findings, [])
 
 
 if __name__ == "__main__":

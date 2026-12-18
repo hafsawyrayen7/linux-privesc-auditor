@@ -24,10 +24,10 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │   ├── reporter.py         # Terminal, JSON, and Markdown report generation
 │   └── checks/
 │       ├── __init__.py
+│       ├── permissions.py  # Check sensitive file permissions (/etc/passwd, etc.)
 │       └── system_info.py  # Starter check: OS, kernel, and user context
 ├── tests/
 │   └── test_auditor.py     # Unit tests (python3 -m unittest)
-├── 30_DAY_COMMIT_PLAN.md   # Daily 20-45 min tasks for authentic GitHub commits
 └── README.md
 ```
 
@@ -52,8 +52,3 @@ Run the test suite:
 ```bash
 python3 -m unittest discover -s tests -v
 ```
-
----
-
-## 30-Day Build Plan
-Follow [`30_DAY_COMMIT_PLAN.md`](./30_DAY_COMMIT_PLAN.md) to add one focused feature, test, or improvement every day for 30 days.
