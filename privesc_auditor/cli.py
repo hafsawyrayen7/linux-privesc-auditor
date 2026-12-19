@@ -5,7 +5,22 @@ from pathlib import Path
 
 from privesc_auditor import __version__
 from privesc_auditor.checks import run_all_checks
+from privesc_auditor.models import Finding, Severity
 from privesc_auditor.reporter import format_json, format_markdown, format_terminal
+
+SEVERITY_RANK: dict[Severity, int] = {
+    Severity.INFO: 0,
+    Severity.LOW: 1,
+    Severity.MEDIUM: 2,
+    Severity.HIGH: 3,
+    Severity.CRITICAL: 4,
+}
+
+
+def filter_findings(findings: list[Finding], min_severity: Severity) -> list[Finding]:
+    """Return only findings at or above min_severity."""
+    threshold = SEVERITY_RANK[min_severity]
+    return [finding for finding in findings if SEVERITY_RANK[finding.severity] >= threshold]
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -19,6 +34,12 @@ def build_parser() -> argparse.ArgumentParser:
         choices=("terminal", "json", "markdown"),
         default="terminal",
         help="Output report format (default: terminal).",
+    )
+    parser.add_argument(
+        "--severity",
+        choices=("info", "low", "medium", "high", "critical"),
+        default="info",
+        help="Minimum finding severity to display (default: info).",
     )
     parser.add_argument(
         "--output",
@@ -39,7 +60,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    findings = run_all_checks()
+    min_severity = Severity(args.severity.upper())
+    findings = filter_findings(run_all_checks(), min_severity)
 
     if args.format == "json":
         rendered = format_json(findings)
