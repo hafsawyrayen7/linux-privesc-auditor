@@ -26,6 +26,7 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │       ├── __init__.py
 │       ├── path_hijack.py  # Check $PATH for '.' or writable directories
 │       ├── permissions.py  # Check sensitive file permissions (/etc/passwd, etc.)
+│       ├── suid_sgid.py    # Scan binary folders for SUID/SGID & GTFOBins risks
 │       └── system_info.py  # Starter check: OS, kernel, and user context
 ├── tests/
 │   └── test_auditor.py     # Unit tests (python3 -m unittest)
@@ -40,6 +41,12 @@ Run the CLI from inside the project directory:
 
 ```bash
 python3 -m privesc_auditor.cli --format terminal
+```
+
+Show only `HIGH` and `CRITICAL` findings:
+
+```bash
+python3 -m privesc_auditor.cli --format terminal --severity high
 ```
 
 Generate a Markdown report:
