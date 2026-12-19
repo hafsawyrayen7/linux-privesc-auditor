@@ -8,6 +8,8 @@ import unittest
 from privesc_auditor.checks import run_all_checks
 from privesc_auditor.checks.path_hijack import run_path_hijack_checks
 from privesc_auditor.checks.permissions import inspect_file_permissions
+from privesc_auditor.checks.suid_sgid import run_suid_sgid_checks
+from privesc_auditor.cli import filter_findings
 from privesc_auditor.models import Finding, Severity
 from privesc_auditor.reporter import format_json, format_markdown, format_terminal
 
@@ -97,6 +99,37 @@ class AuditorTests(unittest.TestCase):
                 self.assertEqual(findings, [])
             finally:
                 os.chmod(tmpdir, 0o755)
+
+    def test_suid_sgid_flags_risky_and_standard_binaries(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            risky_bin = os.path.join(tmpdir, "find")
+            normal_suid = os.path.join(tmpdir, "custom_tool")
+            plain_bin = os.path.join(tmpdir, "plain_tool")
+
+            for path in (risky_bin, normal_suid, plain_bin):
+                with open(path, "w", encoding="utf-8") as handle:
+                    handle.write("#!/bin/sh\n")
+
+            os.chmod(risky_bin, 0o4755)
+            os.chmod(normal_suid, 0o4755)
+            os.chmod(plain_bin, 0o755)
+
+            findings = run_suid_sgid_checks(directories=(tmpdir,))
+            by_id = {f.check_id: f for f in findings}
+            self.assertIn("SUID-001", by_id)
+            self.assertEqual(by_id["SUID-001"].severity, Severity.HIGH)
+            self.assertIn("SUID-002", by_id)
+            self.assertEqual(by_id["SUID-002"].severity, Severity.INFO)
+            self.assertEqual(len(findings), 2)
+
+    def test_filter_findings_respects_min_severity(self) -> None:
+        sample = [
+            Finding("A", "Info", Severity.INFO, "T1082", "d", "e", "r"),
+            Finding("B", "High", Severity.HIGH, "T1548", "d", "e", "r"),
+            Finding("C", "Crit", Severity.CRITICAL, "T1098", "d", "e", "r"),
+        ]
+        filtered = filter_findings(sample, Severity.HIGH)
+        self.assertEqual([f.check_id for f in filtered], ["B", "C"])
 
 
 if __name__ == "__main__":
