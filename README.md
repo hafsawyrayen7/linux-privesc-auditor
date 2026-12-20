@@ -22,14 +22,18 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │   ├── cli.py              # CLI entry point (argparse)
 │   ├── models.py           # Finding dataclass & severity levels
 │   ├── reporter.py         # Terminal, JSON, and Markdown report generation
+│   ├── utils.py            # Safe command runner & permission helpers
 │   └── checks/
 │       ├── __init__.py
+│       ├── capabilities.py # Scan binaries for elevated Linux capabilities
+│       ├── cron_audit.py   # Check /etc/crontab & /etc/cron.d/* for PrivEsc risks
 │       ├── path_hijack.py  # Check $PATH for '.' or writable directories
 │       ├── permissions.py  # Check sensitive file permissions (/etc/passwd, etc.)
 │       ├── suid_sgid.py    # Scan binary folders for SUID/SGID & GTFOBins risks
 │       └── system_info.py  # Starter check: OS, kernel, and user context
 ├── tests/
-│   └── test_auditor.py     # Unit tests (python3 -m unittest)
+│   ├── test_auditor.py     # Core, permissions, PATH, and SUID/SGID tests
+│   └── test_cron_and_caps.py # Utils, cron audit, and capabilities tests
 └── README.md
 ```
 
