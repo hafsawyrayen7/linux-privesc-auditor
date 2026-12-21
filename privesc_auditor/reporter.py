@@ -1,5 +1,6 @@
-"""Report formatters for terminal, JSON, and Markdown outputs."""
+"""Report formatters for terminal, JSON, Markdown, and HTML outputs."""
 
+import html
 import json
 from collections import Counter
 from datetime import datetime, timezone
@@ -63,3 +64,49 @@ def format_markdown(findings: list[Finding]) -> str:
         )
 
     return "\n".join(lines).rstrip() + "\n"
+
+
+def format_html(findings: list[Finding]) -> str:
+    """Render findings as a self-contained HTML audit report."""
+    counts = Counter(f.severity for f in findings)
+    timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+    summary_rows = "\n".join(
+        f"<tr><td>{sev.value}</td><td>{counts.get(sev, 0)}</td></tr>"
+        for sev in Severity
+    )
+
+    cards: list[str] = []
+    for finding in findings:
+        cards.append(
+            "<div class='card'>"
+            f"<h3><span class='badge {finding.severity.value.lower()}'>{finding.severity.value}</span> "
+            f"{html.escape(finding.check_id)}: {html.escape(finding.title)}</h3>"
+            f"<p><strong>MITRE ATT&amp;CK:</strong> <code>{html.escape(finding.mitre_id)}</code></p>"
+            f"<p><strong>Description:</strong> {html.escape(finding.description)}</p>"
+            f"<p><strong>Evidence:</strong> <code>{html.escape(finding.evidence)}</code></p>"
+            f"<p><strong>Remediation:</strong> {html.escape(finding.remediation)}</p>"
+            "</div>"
+        )
+
+    cards_html = "\n".join(cards) if cards else "<p>No findings matched the selected filter.</p>"
+
+    return (
+        "<!DOCTYPE html>\n<html lang='en'>\n<head>\n<meta charset='utf-8'>\n"
+        "<title>Linux PrivEsc &amp; Hardening Audit Report</title>\n"
+        "<style>"
+        "body{font-family:system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;color:#1e293b;background:#f8fafc;}"
+        "table{border-collapse:collapse;width:280px;margin-bottom:1.5rem;background:#fff;}"
+        "th,td{border:1px solid #cbd5e1;padding:0.4rem 0.75rem;text-align:left;}"
+        ".card{background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:1rem;margin-bottom:1rem;}"
+        ".badge{padding:0.15rem 0.5rem;border-radius:4px;color:#fff;font-size:0.8rem;}"
+        ".critical{background:#991b1b;}.high{background:#dc2626;}.medium{background:#d97706;}.low{background:#2563eb;}.info{background:#475569;}"
+        "code{background:#f1f5f9;padding:0.1rem 0.35rem;border-radius:4px;}"
+        "</style>\n</head>\n<body>\n"
+        "<h1>Linux Privilege Escalation &amp; Hardening Audit Report</h1>\n"
+        f"<p><strong>Generated:</strong> {html.escape(timestamp)} | <strong>Total Findings:</strong> {len(findings)}</p>\n"
+        "<h2>Severity Summary</h2>\n<table><tr><th>Severity</th><th>Count</th></tr>\n"
+        f"{summary_rows}\n</table>\n"
+        f"<h2>Detailed Findings</h2>\n{cards_html}\n"
+        "</body>\n</html>\n"
+    )
