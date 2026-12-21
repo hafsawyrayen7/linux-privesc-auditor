@@ -6,7 +6,7 @@ from pathlib import Path
 from privesc_auditor import __version__
 from privesc_auditor.checks import run_all_checks
 from privesc_auditor.models import Finding, Severity
-from privesc_auditor.reporter import format_json, format_markdown, format_terminal
+from privesc_auditor.reporter import format_html, format_json, format_markdown, format_terminal
 
 SEVERITY_RANK: dict[Severity, int] = {
     Severity.INFO: 0,
@@ -31,9 +31,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--format",
-        choices=("terminal", "json", "markdown"),
+        choices=("terminal", "json", "markdown", "html"),
         default="terminal",
         help="Output report format (default: terminal).",
+    )
+    parser.add_argument(
+        "--quiet",
+        action="store_true",
+        help="Suppress status messages when writing to --output.",
     )
     parser.add_argument(
         "--severity",
@@ -67,12 +72,15 @@ def main(argv: list[str] | None = None) -> int:
         rendered = format_json(findings)
     elif args.format == "markdown":
         rendered = format_markdown(findings)
+    elif args.format == "html":
+        rendered = format_html(findings)
     else:
         rendered = format_terminal(findings)
 
     if args.output:
         args.output.write_text(rendered, encoding="utf-8")
-        print(f"Report written to {args.output}")
+        if not args.quiet:
+            print(f"Report written to {args.output}")
     else:
         print(rendered, end="")
 
