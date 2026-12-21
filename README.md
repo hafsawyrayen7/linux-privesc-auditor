@@ -21,19 +21,23 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │   ├── __init__.py
 │   ├── cli.py              # CLI entry point (argparse)
 │   ├── models.py           # Finding dataclass & severity levels
-│   ├── reporter.py         # Terminal, JSON, and Markdown report generation
+│   ├── reporter.py         # Terminal, JSON, Markdown, and HTML report generation
 │   ├── utils.py            # Safe command runner & permission helpers
 │   └── checks/
 │       ├── __init__.py
 │       ├── capabilities.py # Scan binaries for elevated Linux capabilities
 │       ├── cron_audit.py   # Check /etc/crontab & /etc/cron.d/* for PrivEsc risks
+│       ├── env_secrets.py  # Detect exposed secrets in env vars (masked)
 │       ├── path_hijack.py  # Check $PATH for '.' or writable directories
 │       ├── permissions.py  # Check sensitive file permissions (/etc/passwd, etc.)
+│       ├── ssh_audit.py    # Audit ~/.ssh key permissions and sshd_config
+│       ├── sudo_audit.py   # Audit non-interactive sudo -n -l rules
 │       ├── suid_sgid.py    # Scan binary folders for SUID/SGID & GTFOBins risks
 │       └── system_info.py  # Starter check: OS, kernel, and user context
 ├── tests/
 │   ├── test_auditor.py     # Core, permissions, PATH, and SUID/SGID tests
-│   └── test_cron_and_caps.py # Utils, cron audit, and capabilities tests
+│   ├── test_cron_and_caps.py # Utils, cron audit, and capabilities tests
+│   └── test_sudo_ssh_env.py # Sudo, SSH, env secrets, and HTML reporter tests
 └── README.md
 ```
 
@@ -53,10 +57,11 @@ Show only `HIGH` and `CRITICAL` findings:
 python3 -m privesc_auditor.cli --format terminal --severity high
 ```
 
-Generate a Markdown report:
+Generate a Markdown or HTML report:
 
 ```bash
 python3 -m privesc_auditor.cli --format markdown --output sample-report.md
+python3 -m privesc_auditor.cli --format html --output sample-report.html --quiet
 ```
 
 Run the test suite:
