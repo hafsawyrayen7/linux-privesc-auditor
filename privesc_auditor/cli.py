@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 
 from privesc_auditor import __version__
-from privesc_auditor.checks import run_all_checks
+from privesc_auditor.checks import REGISTERED_CHECKS, run_all_checks
 from privesc_auditor.models import Finding, Severity
 from privesc_auditor.reporter import format_html, format_json, format_markdown, format_terminal
 
@@ -41,6 +41,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Suppress status messages when writing to --output.",
     )
     parser.add_argument(
+        "--list-checks",
+        action="store_true",
+        help="List all registered audit check modules and exit.",
+    )
+    parser.add_argument(
         "--severity",
         choices=("info", "low", "medium", "high", "critical"),
         default="info",
@@ -64,6 +69,12 @@ def main(argv: list[str] | None = None) -> int:
     """Run the audit CLI and print or save the report."""
     parser = build_parser()
     args = parser.parse_args(argv)
+
+    if args.list_checks:
+        print("Registered audit checks:")
+        for name, _fn in REGISTERED_CHECKS:
+            print(f"  - {name}")
+        return 0
 
     min_severity = Severity(args.severity.upper())
     findings = filter_findings(run_all_checks(), min_severity)
