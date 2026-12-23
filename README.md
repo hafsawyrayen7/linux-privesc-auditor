@@ -29,6 +29,8 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │       ├── container_nfs.py # Check docker/lxd groups and NFS no_root_squash
 │       ├── cron_audit.py    # Check /etc/crontab & /etc/cron.d/* for PrivEsc risks
 │       ├── env_secrets.py   # Detect exposed secrets in env vars (masked)
+│       ├── interesting_files.py # Locate shell history and backup/key files
+│       ├── kernel_hardening.py  # Check ASLR, dmesg_restrict, and ptrace_scope
 │       ├── path_hijack.py   # Check $PATH for '.' or writable directories
 │       ├── permissions.py   # Check sensitive file permissions (/etc/passwd, etc.)
 │       ├── ssh_audit.py     # Audit ~/.ssh key permissions and sshd_config
@@ -42,7 +44,8 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │   ├── test_auditor.py      # Core, permissions, PATH, and SUID/SGID tests
 │   ├── test_cron_and_caps.py # Utils, cron audit, and capabilities tests
 │   ├── test_sudo_ssh_env.py # Sudo, SSH, env secrets, and HTML reporter tests
-│   └── test_systemd_nfs.py  # Systemd, container groups, and NFS export tests
+│   ├── test_systemd_nfs.py  # Systemd, container groups, and NFS export tests
+│   └── test_kernel_and_files.py # Kernel hardening, file hunter, and CLI tests
 └── README.md
 ```
 
@@ -67,6 +70,12 @@ Generate a Markdown or HTML report:
 ```bash
 python3 -m privesc_auditor.cli --format markdown --output sample-report.md
 python3 -m privesc_auditor.cli --format html --output sample-report.html --quiet
+```
+
+List all registered check modules:
+
+```bash
+python3 -m privesc_auditor.cli --list-checks
 ```
 
 Run the test suite:
