@@ -1,6 +1,7 @@
 """Command-line interface for Linux PrivEsc & Hardening Auditor."""
 
 import argparse
+import sys
 from pathlib import Path
 
 from privesc_auditor import __version__
@@ -46,6 +47,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="List all registered audit check modules and exit.",
     )
     parser.add_argument(
+        "--checks",
+        type=str,
+        default=None,
+        help="Comma-separated list of check module names to run (e.g. suid_sgid,sudo_audit).",
+    )
+    parser.add_argument(
+        "--fail-on-high",
+        action="store_true",
+        help="Exit with status code 1 if any HIGH or CRITICAL findings are detected.",
+    )
+    parser.add_argument(
         "--severity",
         choices=("info", "low", "medium", "high", "critical"),
         default="info",
@@ -76,8 +88,18 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {name}")
         return 0
 
+    selected_checks: set[str] | None = None
+    if args.checks:
+        known_names = {name for name, _fn in REGISTERED_CHECKS}
+        requested = {item.strip() for item in args.checks.split(",") if item.strip()}
+        unknown = sorted(requested - known_names)
+        if unknown:
+            print(f"Unknown check(s): {', '.join(unknown)}", file=sys.stderr)
+            return 2
+        selected_checks = requested
+
     min_severity = Severity(args.severity.upper())
-    findings = filter_findings(run_all_checks(), min_severity)
+    findings = filter_findings(run_all_checks(selected=selected_checks), min_severity)
 
     if args.format == "json":
         rendered = format_json(findings)
@@ -94,6 +116,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Report written to {args.output}")
     else:
         print(rendered, end="")
+
+    if args.fail_on_high and any(f.severity in (Severity.HIGH, Severity.CRITICAL) for f in findings):
+        return 1
 
     return 0
 
