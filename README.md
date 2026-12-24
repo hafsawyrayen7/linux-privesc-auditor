@@ -31,6 +31,7 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │       ├── env_secrets.py   # Detect exposed secrets in env vars (masked)
 │       ├── interesting_files.py # Locate shell history and backup/key files
 │       ├── kernel_hardening.py  # Check ASLR, dmesg_restrict, and ptrace_scope
+│       ├── network_services.py  # Enumerate localhost-only listening TCP ports
 │       ├── path_hijack.py   # Check $PATH for '.' or writable directories
 │       ├── permissions.py   # Check sensitive file permissions (/etc/passwd, etc.)
 │       ├── ssh_audit.py     # Audit ~/.ssh key permissions and sshd_config
@@ -45,7 +46,8 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │   ├── test_cron_and_caps.py # Utils, cron audit, and capabilities tests
 │   ├── test_sudo_ssh_env.py # Sudo, SSH, env secrets, and HTML reporter tests
 │   ├── test_systemd_nfs.py  # Systemd, container groups, and NFS export tests
-│   └── test_kernel_and_files.py # Kernel hardening, file hunter, and CLI tests
+│   ├── test_kernel_and_files.py # Kernel hardening, file hunter, and CLI tests
+│   └── test_network_and_cli.py  # /proc/net/tcp parsing and CLI option tests
 └── README.md
 ```
 
@@ -70,6 +72,19 @@ Generate a Markdown or HTML report:
 ```bash
 python3 -m privesc_auditor.cli --format markdown --output sample-report.md
 python3 -m privesc_auditor.cli --format html --output sample-report.html --quiet
+```
+
+Run only specific check modules or fail CI on `HIGH`/`CRITICAL` findings:
+
+```bash
+python3 -m privesc_auditor.cli --checks suid_sgid,sudo_audit,network_services
+python3 -m privesc_auditor.cli --severity high --fail-on-high
+```
+
+Optional editable install (`privesc-auditor` command):
+
+```bash
+pip install -e .
 ```
 
 List all registered check modules:
