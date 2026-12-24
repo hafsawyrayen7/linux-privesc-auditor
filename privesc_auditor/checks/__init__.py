@@ -8,6 +8,7 @@ from privesc_auditor.checks.cron_audit import run_cron_checks
 from privesc_auditor.checks.env_secrets import run_env_secret_checks
 from privesc_auditor.checks.interesting_files import run_interesting_file_checks
 from privesc_auditor.checks.kernel_hardening import run_kernel_hardening_checks
+from privesc_auditor.checks.network_services import run_network_service_checks
 from privesc_auditor.checks.path_hijack import run_path_hijack_checks
 from privesc_auditor.checks.permissions import run_permission_checks
 from privesc_auditor.checks.ssh_audit import run_ssh_checks
@@ -31,12 +32,15 @@ REGISTERED_CHECKS: tuple[tuple[str, Callable[[], list[Finding]]], ...] = (
     ("container_nfs", run_container_nfs_checks),
     ("kernel_hardening", run_kernel_hardening_checks),
     ("interesting_files", run_interesting_file_checks),
+    ("network_services", run_network_service_checks),
 )
 
 
-def run_all_checks() -> list[Finding]:
-    """Execute all registered audit checks and return collected findings."""
+def run_all_checks(selected: set[str] | None = None) -> list[Finding]:
+    """Execute registered audit checks (or a selected subset) and return findings."""
     findings: list[Finding] = []
-    for _name, check_fn in REGISTERED_CHECKS:
+    for name, check_fn in REGISTERED_CHECKS:
+        if selected is not None and name not in selected:
+            continue
         findings.extend(check_fn())
     return findings
