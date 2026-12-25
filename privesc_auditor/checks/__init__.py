@@ -16,6 +16,8 @@ from privesc_auditor.checks.sudo_audit import run_sudo_checks
 from privesc_auditor.checks.suid_sgid import run_suid_sgid_checks
 from privesc_auditor.checks.system_info import run_system_info_checks
 from privesc_auditor.checks.systemd_audit import run_systemd_checks
+from privesc_auditor.checks.tooling_check import run_tooling_checks
+from privesc_auditor.checks.web_configs import run_web_config_checks
 from privesc_auditor.models import Finding
 
 REGISTERED_CHECKS: tuple[tuple[str, Callable[[], list[Finding]]], ...] = (
@@ -33,6 +35,8 @@ REGISTERED_CHECKS: tuple[tuple[str, Callable[[], list[Finding]]], ...] = (
     ("kernel_hardening", run_kernel_hardening_checks),
     ("interesting_files", run_interesting_file_checks),
     ("network_services", run_network_service_checks),
+    ("web_configs", run_web_config_checks),
+    ("tooling_check", run_tooling_checks),
 )
 
 
