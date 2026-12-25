@@ -7,11 +7,25 @@ from datetime import datetime, timezone
 
 from privesc_auditor.models import Finding, Severity
 
+SEVERITY_ORDER: dict[Severity, int] = {
+    Severity.CRITICAL: 0,
+    Severity.HIGH: 1,
+    Severity.MEDIUM: 2,
+    Severity.LOW: 3,
+    Severity.INFO: 4,
+}
+
+
+def sort_findings_by_severity(findings: list[Finding]) -> list[Finding]:
+    """Return findings sorted from CRITICAL down to INFO."""
+    return sorted(findings, key=lambda f: (SEVERITY_ORDER[f.severity], f.check_id))
+
 
 def format_terminal(findings: list[Finding]) -> str:
     """Render findings as a human-readable terminal report."""
-    lines = ["=== Linux PrivEsc & Hardening Auditor ===", f"Total findings: {len(findings)}", ""]
-    for finding in findings:
+    ordered = sort_findings_by_severity(findings)
+    lines = ["=== Linux PrivEsc & Hardening Auditor ===", f"Total findings: {len(ordered)}", ""]
+    for finding in ordered:
         lines.append(f"[{finding.severity.value}] ({finding.check_id} | {finding.mitre_id}) {finding.title}")
         lines.append(f"  Evidence:    {finding.evidence}")
         lines.append(f"  Remediation: {finding.remediation}")
@@ -21,24 +35,26 @@ def format_terminal(findings: list[Finding]) -> str:
 
 def format_json(findings: list[Finding]) -> str:
     """Render findings as formatted JSON."""
+    ordered = sort_findings_by_severity(findings)
     payload = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "total_findings": len(findings),
-        "findings": [finding.to_dict() for finding in findings],
+        "total_findings": len(ordered),
+        "findings": [finding.to_dict() for finding in ordered],
     }
     return json.dumps(payload, indent=2) + "\n"
 
 
 def format_markdown(findings: list[Finding]) -> str:
     """Render findings as a structured Markdown pentest/audit report."""
-    counts = Counter(f.severity for f in findings)
+    ordered = sort_findings_by_severity(findings)
+    counts = Counter(f.severity for f in ordered)
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
     lines = [
         "# Linux Privilege Escalation & Hardening Audit Report",
         "",
         f"**Generated:** {timestamp}  ",
-        f"**Total Findings:** {len(findings)}",
+        f"**Total Findings:** {len(ordered)}",
         "",
         "## Severity Summary",
         "",
@@ -51,7 +67,7 @@ def format_markdown(findings: list[Finding]) -> str:
 
     lines.extend(["", "## Detailed Findings", ""])
 
-    for finding in findings:
+    for finding in ordered:
         lines.extend(
             [
                 f"### [{finding.severity.value}] {finding.check_id}: {finding.title}",
@@ -68,7 +84,8 @@ def format_markdown(findings: list[Finding]) -> str:
 
 def format_html(findings: list[Finding]) -> str:
     """Render findings as a self-contained HTML audit report."""
-    counts = Counter(f.severity for f in findings)
+    ordered = sort_findings_by_severity(findings)
+    counts = Counter(f.severity for f in ordered)
     timestamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
     summary_rows = "\n".join(
@@ -77,7 +94,7 @@ def format_html(findings: list[Finding]) -> str:
     )
 
     cards: list[str] = []
-    for finding in findings:
+    for finding in ordered:
         cards.append(
             "<div class='card'>"
             f"<h3><span class='badge {finding.severity.value.lower()}'>{finding.severity.value}</span> "
