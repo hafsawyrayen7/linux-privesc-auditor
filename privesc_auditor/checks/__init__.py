@@ -6,6 +6,7 @@ from privesc_auditor.checks.capabilities import run_capability_checks
 from privesc_auditor.checks.container_nfs import run_container_nfs_checks
 from privesc_auditor.checks.cron_audit import run_cron_checks
 from privesc_auditor.checks.env_secrets import run_env_secret_checks
+from privesc_auditor.checks.hosts_audit import run_hosts_checks
 from privesc_auditor.checks.interesting_files import run_interesting_file_checks
 from privesc_auditor.checks.kernel_hardening import run_kernel_hardening_checks
 from privesc_auditor.checks.network_services import run_network_service_checks
@@ -18,6 +19,7 @@ from privesc_auditor.checks.system_info import run_system_info_checks
 from privesc_auditor.checks.systemd_audit import run_systemd_checks
 from privesc_auditor.checks.tooling_check import run_tooling_checks
 from privesc_auditor.checks.web_configs import run_web_config_checks
+from privesc_auditor.checks.writable_dirs import run_writable_dir_checks
 from privesc_auditor.models import Finding
 
 REGISTERED_CHECKS: tuple[tuple[str, Callable[[], list[Finding]]], ...] = (
@@ -37,6 +39,8 @@ REGISTERED_CHECKS: tuple[tuple[str, Callable[[], list[Finding]]], ...] = (
     ("network_services", run_network_service_checks),
     ("web_configs", run_web_config_checks),
     ("tooling_check", run_tooling_checks),
+    ("hosts_audit", run_hosts_checks),
+    ("writable_dirs", run_writable_dir_checks),
 )
 
 
