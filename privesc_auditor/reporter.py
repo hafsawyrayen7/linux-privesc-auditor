@@ -33,12 +33,23 @@ def format_terminal(findings: list[Finding]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def format_summary(findings: list[Finding]) -> str:
+    """Render a compact severity count summary for quick terminal triage."""
+    counts = Counter(f.severity for f in findings)
+    lines = ["=== Audit Severity Summary ===", f"Total findings: {len(findings)}"]
+    for sev in Severity:
+        lines.append(f"  {sev.value:<8}: {counts.get(sev, 0)}")
+    return "\n".join(lines) + "\n"
+
+
 def format_json(findings: list[Finding]) -> str:
     """Render findings as formatted JSON."""
     ordered = sort_findings_by_severity(findings)
+    counts = Counter(f.severity for f in ordered)
     payload = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "total_findings": len(ordered),
+        "severity_counts": {sev.value: counts.get(sev, 0) for sev in Severity},
         "findings": [finding.to_dict() for finding in ordered],
     }
     return json.dumps(payload, indent=2) + "\n"
