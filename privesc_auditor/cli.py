@@ -7,7 +7,7 @@ from pathlib import Path
 from privesc_auditor import __version__
 from privesc_auditor.checks import REGISTERED_CHECKS, run_all_checks
 from privesc_auditor.models import Finding, Severity
-from privesc_auditor.reporter import format_html, format_json, format_markdown, format_terminal
+from privesc_auditor.reporter import format_html, format_json, format_markdown, format_summary, format_terminal
 
 SEVERITY_RANK: dict[Severity, int] = {
     Severity.INFO: 0,
@@ -58,6 +58,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Exit with status code 1 if any HIGH or CRITICAL findings are detected.",
     )
     parser.add_argument(
+        "--summary-only",
+        action="store_true",
+        help="Print only the severity count summary instead of full findings.",
+    )
+    parser.add_argument(
         "--severity",
         choices=("info", "low", "medium", "high", "critical"),
         default="info",
@@ -101,7 +106,9 @@ def main(argv: list[str] | None = None) -> int:
     min_severity = Severity(args.severity.upper())
     findings = filter_findings(run_all_checks(selected=selected_checks), min_severity)
 
-    if args.format == "json":
+    if args.summary_only:
+        rendered = format_summary(findings)
+    elif args.format == "json":
         rendered = format_json(findings)
     elif args.format == "markdown":
         rendered = format_markdown(findings)
