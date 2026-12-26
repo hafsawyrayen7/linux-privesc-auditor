@@ -29,6 +29,7 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │       ├── container_nfs.py # Check docker/lxd groups and NFS no_root_squash
 │       ├── cron_audit.py    # Check /etc/crontab & /etc/cron.d/* for PrivEsc risks
 │       ├── env_secrets.py   # Detect exposed secrets in env vars (masked)
+│       ├── hosts_audit.py   # Check /etc/hosts permissions & custom mappings
 │       ├── interesting_files.py # Locate shell history and backup/key files
 │       ├── kernel_hardening.py  # Check ASLR, dmesg_restrict, and ptrace_scope
 │       ├── network_services.py  # Enumerate localhost-only listening TCP ports
@@ -40,7 +41,8 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │       ├── system_info.py   # Starter check: OS, kernel, and user context
 │       ├── systemd_audit.py # Check writable systemd units & ExecStart targets
 │       ├── tooling_check.py # Detect installed compilers & transfer tools
-│       └── web_configs.py   # Scan webroots for configs & writable scripts
+│       ├── web_configs.py   # Scan webroots for configs & writable scripts
+│       └── writable_dirs.py # Flag world-writable dirs missing sticky bit
 ├── examples/
 │   └── sample-report.md     # Example Markdown audit report output
 ├── tests/
@@ -51,7 +53,8 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │   ├── test_kernel_and_files.py # Kernel hardening, file hunter, and CLI tests
 │   ├── test_network_and_cli.py  # /proc/net/tcp parsing and CLI option tests
 │   ├── test_web_and_tooling.py  # Web config and tooling availability tests
-│   └── test_reporter_sorting.py # Report severity sorting tests
+│   ├── test_reporter_sorting.py # Report severity sorting tests
+│   └── test_hosts_and_dirs.py   # Hosts, writable dirs, and summary tests
 └── README.md
 ```
 
@@ -69,6 +72,7 @@ Show only `HIGH` and `CRITICAL` findings:
 
 ```bash
 python3 -m privesc_auditor.cli --format terminal --severity high
+python3 -m privesc_auditor.cli --summary-only
 ```
 
 Generate a Markdown or HTML report:
