@@ -32,6 +32,8 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │       ├── hosts_audit.py   # Check /etc/hosts permissions & custom mappings
 │       ├── interesting_files.py # Locate shell history and backup/key files
 │       ├── kernel_hardening.py  # Check ASLR, dmesg_restrict, and ptrace_scope
+│       ├── ld_preload_audit.py  # Check ld.so.preload & ld.so.conf* hijacking
+│       ├── mount_audit.py   # Audit /proc/mounts & /etc/fstab credentials
 │       ├── network_services.py  # Enumerate localhost-only listening TCP ports
 │       ├── path_hijack.py   # Check $PATH for '.' or writable directories
 │       ├── permissions.py   # Check sensitive file permissions (/etc/passwd, etc.)
@@ -54,7 +56,8 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │   ├── test_network_and_cli.py  # /proc/net/tcp parsing and CLI option tests
 │   ├── test_web_and_tooling.py  # Web config and tooling availability tests
 │   ├── test_reporter_sorting.py # Report severity sorting tests
-│   └── test_hosts_and_dirs.py   # Hosts, writable dirs, and summary tests
+│   ├── test_hosts_and_dirs.py   # Hosts, writable dirs, and summary tests
+│   └── test_ld_and_mounts.py    # Dynamic linker and mount/fstab tests
 └── README.md
 ```
 
