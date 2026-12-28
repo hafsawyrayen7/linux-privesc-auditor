@@ -25,11 +25,13 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │   ├── utils.py            # Safe command runner & permission helpers
 │   └── checks/
 │       ├── __init__.py
+│       ├── account_audit.py # Check /etc/passwd for hashes & extra UID 0 users
 │       ├── capabilities.py  # Scan binaries for elevated Linux capabilities
 │       ├── container_nfs.py # Check docker/lxd groups and NFS no_root_squash
 │       ├── cron_audit.py    # Check /etc/crontab & /etc/cron.d/* for PrivEsc risks
 │       ├── env_secrets.py   # Detect exposed secrets in env vars (masked)
 │       ├── hosts_audit.py   # Check /etc/hosts permissions & custom mappings
+│       ├── init_scripts.py  # Check writable /etc/rc.local and /etc/init.d/*
 │       ├── interesting_files.py # Locate shell history and backup/key files
 │       ├── kernel_hardening.py  # Check ASLR, dmesg_restrict, and ptrace_scope
 │       ├── ld_preload_audit.py  # Check ld.so.preload & ld.so.conf* hijacking
@@ -37,6 +39,7 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │       ├── network_services.py  # Enumerate localhost-only listening TCP ports
 │       ├── path_hijack.py   # Check $PATH for '.' or writable directories
 │       ├── permissions.py   # Check sensitive file permissions (/etc/passwd, etc.)
+│       ├── screen_polkit.py # Audit pkexec SUID and Polkit rule directories
 │       ├── ssh_audit.py     # Audit ~/.ssh key permissions and sshd_config
 │       ├── sudo_audit.py    # Audit non-interactive sudo -n -l rules
 │       ├── suid_sgid.py     # Scan binary folders for SUID/SGID & GTFOBins risks
@@ -57,7 +60,9 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │   ├── test_web_and_tooling.py  # Web config and tooling availability tests
 │   ├── test_reporter_sorting.py # Report severity sorting tests
 │   ├── test_hosts_and_dirs.py   # Hosts, writable dirs, and summary tests
-│   └── test_ld_and_mounts.py    # Dynamic linker and mount/fstab tests
+│   ├── test_ld_and_mounts.py    # Dynamic linker and mount/fstab tests
+│   ├── test_accounts_and_init.py # Account, init.d/rc.local, and Polkit tests
+│   └── test_mitre_links.py      # MITRE ATT&CK URL and report link tests
 └── README.md
 ```
 
