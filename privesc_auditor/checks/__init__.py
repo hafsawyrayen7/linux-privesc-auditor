@@ -2,11 +2,13 @@
 
 from collections.abc import Callable
 
+from privesc_auditor.checks.account_audit import run_account_checks
 from privesc_auditor.checks.capabilities import run_capability_checks
 from privesc_auditor.checks.container_nfs import run_container_nfs_checks
 from privesc_auditor.checks.cron_audit import run_cron_checks
 from privesc_auditor.checks.env_secrets import run_env_secret_checks
 from privesc_auditor.checks.hosts_audit import run_hosts_checks
+from privesc_auditor.checks.init_scripts import run_init_script_checks
 from privesc_auditor.checks.interesting_files import run_interesting_file_checks
 from privesc_auditor.checks.kernel_hardening import run_kernel_hardening_checks
 from privesc_auditor.checks.ld_preload_audit import run_ld_preload_checks
@@ -14,6 +16,7 @@ from privesc_auditor.checks.mount_audit import run_mount_checks
 from privesc_auditor.checks.network_services import run_network_service_checks
 from privesc_auditor.checks.path_hijack import run_path_hijack_checks
 from privesc_auditor.checks.permissions import run_permission_checks
+from privesc_auditor.checks.screen_polkit import run_polkit_checks
 from privesc_auditor.checks.ssh_audit import run_ssh_checks
 from privesc_auditor.checks.sudo_audit import run_sudo_checks
 from privesc_auditor.checks.suid_sgid import run_suid_sgid_checks
@@ -45,6 +48,9 @@ REGISTERED_CHECKS: tuple[tuple[str, Callable[[], list[Finding]]], ...] = (
     ("writable_dirs", run_writable_dir_checks),
     ("ld_preload_audit", run_ld_preload_checks),
     ("mount_audit", run_mount_checks),
+    ("init_scripts", run_init_script_checks),
+    ("account_audit", run_account_checks),
+    ("screen_polkit", run_polkit_checks),
 )
 
 
