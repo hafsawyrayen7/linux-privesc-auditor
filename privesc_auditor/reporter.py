@@ -82,7 +82,7 @@ def format_markdown(findings: list[Finding]) -> str:
         lines.extend(
             [
                 f"### [{finding.severity.value}] {finding.check_id}: {finding.title}",
-                f"- **MITRE ATT&CK:** `{finding.mitre_id}`",
+                f"- **MITRE ATT&CK:** [`{finding.mitre_id}`]({finding.mitre_url})",
                 f"- **Description:** {finding.description}",
                 f"- **Evidence:** `{finding.evidence}`",
                 f"- **Remediation:** {finding.remediation}",
@@ -110,7 +110,8 @@ def format_html(findings: list[Finding]) -> str:
             "<div class='card'>"
             f"<h3><span class='badge {finding.severity.value.lower()}'>{finding.severity.value}</span> "
             f"{html.escape(finding.check_id)}: {html.escape(finding.title)}</h3>"
-            f"<p><strong>MITRE ATT&amp;CK:</strong> <code>{html.escape(finding.mitre_id)}</code></p>"
+            f"<p><strong>MITRE ATT&amp;CK:</strong> <a href='{html.escape(finding.mitre_url)}' "
+            f"target='_blank' rel='noopener noreferrer'><code>{html.escape(finding.mitre_id)}</code></a></p>"
             f"<p><strong>Description:</strong> {html.escape(finding.description)}</p>"
             f"<p><strong>Evidence:</strong> <code>{html.escape(finding.evidence)}</code></p>"
             f"<p><strong>Remediation:</strong> {html.escape(finding.remediation)}</p>"
