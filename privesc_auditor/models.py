@@ -27,6 +27,12 @@ class Finding:
     remediation: str
     references: tuple[str, ...] = field(default_factory=tuple)
 
+    @property
+    def mitre_url(self) -> str:
+        """Return the official MITRE ATT&CK technique URL for this finding."""
+        tech_path = self.mitre_id.replace(".", "/")
+        return f"https://attack.mitre.org/techniques/{tech_path}/"
+
     def to_dict(self) -> dict:
         """Return a JSON-serializable dictionary representation."""
         return {
@@ -34,6 +40,7 @@ class Finding:
             "title": self.title,
             "severity": self.severity.value,
             "mitre_id": self.mitre_id,
+            "mitre_url": self.mitre_url,
             "description": self.description,
             "evidence": self.evidence,
             "remediation": self.remediation,
