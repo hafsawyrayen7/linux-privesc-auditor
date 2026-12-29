@@ -21,7 +21,7 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │   ├── __init__.py
 │   ├── cli.py              # CLI entry point (argparse)
 │   ├── models.py           # Finding dataclass & severity levels
-│   ├── reporter.py         # Terminal, JSON, Markdown, and HTML report generation
+│   ├── reporter.py         # Terminal, JSON, Markdown, HTML, and CSV reporting
 │   ├── utils.py            # Safe command runner & permission helpers
 │   └── checks/
 │       ├── __init__.py
@@ -33,8 +33,10 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │       ├── hosts_audit.py   # Check /etc/hosts permissions & custom mappings
 │       ├── init_scripts.py  # Check writable /etc/rc.local and /etc/init.d/*
 │       ├── interesting_files.py # Locate shell history and backup/key files
+│       ├── ipc_sockets.py   # Detect writable tmux/screen/UNIX sockets
 │       ├── kernel_hardening.py  # Check ASLR, dmesg_restrict, and ptrace_scope
 │       ├── ld_preload_audit.py  # Check ld.so.preload & ld.so.conf* hijacking
+│       ├── lib_hijack.py    # Check writable Python sys.path library dirs
 │       ├── mount_audit.py   # Audit /proc/mounts & /etc/fstab credentials
 │       ├── network_services.py  # Enumerate localhost-only listening TCP ports
 │       ├── path_hijack.py   # Check $PATH for '.' or writable directories
@@ -62,7 +64,8 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │   ├── test_hosts_and_dirs.py   # Hosts, writable dirs, and summary tests
 │   ├── test_ld_and_mounts.py    # Dynamic linker and mount/fstab tests
 │   ├── test_accounts_and_init.py # Account, init.d/rc.local, and Polkit tests
-│   └── test_mitre_links.py      # MITRE ATT&CK URL and report link tests
+│   ├── test_mitre_links.py      # MITRE ATT&CK URL and report link tests
+│   └── test_ipc_lib_csv.py      # Socket, Python lib hijack, and CSV tests
 └── README.md
 ```
 
@@ -88,6 +91,7 @@ Generate a Markdown or HTML report:
 ```bash
 python3 -m privesc_auditor.cli --format markdown --output sample-report.md
 python3 -m privesc_auditor.cli --format html --output sample-report.html --quiet
+python3 -m privesc_auditor.cli --format csv --output sample-report.csv --quiet
 ```
 
 Run only specific check modules or fail CI on `HIGH`/`CRITICAL` findings:
