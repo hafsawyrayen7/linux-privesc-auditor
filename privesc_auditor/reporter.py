@@ -1,6 +1,8 @@
 """Report formatters for terminal, JSON, Markdown, and HTML outputs."""
 
+import csv
 import html
+import io
 import json
 from collections import Counter
 from datetime import datetime, timezone
@@ -139,3 +141,23 @@ def format_html(findings: list[Finding]) -> str:
         f"<h2>Detailed Findings</h2>\n{cards_html}\n"
         "</body>\n</html>\n"
     )
+
+
+def format_csv(findings: list[Finding]) -> str:
+    """Render findings as CSV for spreadsheet or issue-tracker import."""
+    ordered = sort_findings_by_severity(findings)
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(["check_id", "severity", "mitre_id", "title", "evidence", "remediation"])
+    for finding in ordered:
+        writer.writerow(
+            [
+                finding.check_id,
+                finding.severity.value,
+                finding.mitre_id,
+                finding.title,
+                finding.evidence,
+                finding.remediation,
+            ]
+        )
+    return buffer.getvalue()
