@@ -39,8 +39,11 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │       ├── lib_hijack.py    # Check writable Python sys.path library dirs
 │       ├── mount_audit.py   # Audit /proc/mounts & /etc/fstab credentials
 │       ├── network_services.py  # Enumerate localhost-only listening TCP ports
+│       ├── os_release.py    # Identify Linux distro & release from os-release
+│       ├── pam_nss_audit.py # Check /etc/pam.d/* & /etc/nsswitch.conf perms
 │       ├── path_hijack.py   # Check $PATH for '.' or writable directories
 │       ├── permissions.py   # Check sensitive file permissions (/etc/passwd, etc.)
+│       ├── process_audit.py # Check UID 0 processes for writable binaries
 │       ├── screen_polkit.py # Audit pkexec SUID and Polkit rule directories
 │       ├── ssh_audit.py     # Audit ~/.ssh key permissions and sshd_config
 │       ├── sudo_audit.py    # Audit non-interactive sudo -n -l rules
@@ -65,7 +68,13 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │   ├── test_ld_and_mounts.py    # Dynamic linker and mount/fstab tests
 │   ├── test_accounts_and_init.py # Account, init.d/rc.local, and Polkit tests
 │   ├── test_mitre_links.py      # MITRE ATT&CK URL and report link tests
-│   └── test_ipc_lib_csv.py      # Socket, Python lib hijack, and CSV tests
+│   ├── test_ipc_lib_csv.py      # Socket, Python lib hijack, and CSV tests
+│   ├── test_pam_proc_os.py      # PAM/NSS, root process, and os-release tests
+│   └── test_exclude_checks.py   # CLI --exclude-checks filtering tests
+├── CONTRIBUTING.md
+├── LICENSE
+├── Makefile
+├── pyproject.toml
 └── README.md
 ```
 
@@ -98,6 +107,7 @@ Run only specific check modules or fail CI on `HIGH`/`CRITICAL` findings:
 
 ```bash
 python3 -m privesc_auditor.cli --checks suid_sgid,sudo_audit,network_services
+python3 -m privesc_auditor.cli --exclude-checks suid_sgid,network_services
 python3 -m privesc_auditor.cli --severity high --fail-on-high
 ```
 
