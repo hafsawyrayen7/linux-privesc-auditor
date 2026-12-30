@@ -16,8 +16,11 @@ from privesc_auditor.checks.ld_preload_audit import run_ld_preload_checks
 from privesc_auditor.checks.lib_hijack import run_lib_hijack_checks
 from privesc_auditor.checks.mount_audit import run_mount_checks
 from privesc_auditor.checks.network_services import run_network_service_checks
+from privesc_auditor.checks.os_release import run_os_release_checks
+from privesc_auditor.checks.pam_nss_audit import run_pam_nss_checks
 from privesc_auditor.checks.path_hijack import run_path_hijack_checks
 from privesc_auditor.checks.permissions import run_permission_checks
+from privesc_auditor.checks.process_audit import run_process_checks
 from privesc_auditor.checks.screen_polkit import run_polkit_checks
 from privesc_auditor.checks.ssh_audit import run_ssh_checks
 from privesc_auditor.checks.sudo_audit import run_sudo_checks
@@ -55,14 +58,22 @@ REGISTERED_CHECKS: tuple[tuple[str, Callable[[], list[Finding]]], ...] = (
     ("screen_polkit", run_polkit_checks),
     ("ipc_sockets", run_ipc_socket_checks),
     ("lib_hijack", run_lib_hijack_checks),
+    ("pam_nss_audit", run_pam_nss_checks),
+    ("process_audit", run_process_checks),
+    ("os_release", run_os_release_checks),
 )
 
 
-def run_all_checks(selected: set[str] | None = None) -> list[Finding]:
-    """Execute registered audit checks (or a selected subset) and return findings."""
+def run_all_checks(
+    selected: set[str] | None = None,
+    excluded: set[str] | None = None,
+) -> list[Finding]:
+    """Execute registered audit checks (applying optional include/exclude sets)."""
     findings: list[Finding] = []
     for name, check_fn in REGISTERED_CHECKS:
         if selected is not None and name not in selected:
+            continue
+        if excluded is not None and name in excluded:
             continue
         findings.extend(check_fn())
     return findings
