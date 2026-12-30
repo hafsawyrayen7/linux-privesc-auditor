@@ -60,6 +60,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Comma-separated list of check module names to run (e.g. suid_sgid,sudo_audit).",
     )
     parser.add_argument(
+        "--exclude-checks",
+        type=str,
+        default=None,
+        help="Comma-separated list of check module names to skip.",
+    )
+    parser.add_argument(
         "--fail-on-high",
         action="store_true",
         help="Exit with status code 1 if any HIGH or CRITICAL findings are detected.",
@@ -89,6 +95,15 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _parse_check_names(raw: str | None, known_names: set[str]) -> tuple[set[str] | None, list[str]]:
+    """Parse comma-separated check names and return (valid_set, unknown_names)."""
+    if not raw:
+        return None, []
+    requested = {item.strip() for item in raw.split(",") if item.strip()}
+    unknown = sorted(requested - known_names)
+    return requested, unknown
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the audit CLI and print or save the report."""
     parser = build_parser()
@@ -100,18 +115,19 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  - {name}")
         return 0
 
-    selected_checks: set[str] | None = None
-    if args.checks:
-        known_names = {name for name, _fn in REGISTERED_CHECKS}
-        requested = {item.strip() for item in args.checks.split(",") if item.strip()}
-        unknown = sorted(requested - known_names)
-        if unknown:
-            print(f"Unknown check(s): {', '.join(unknown)}", file=sys.stderr)
-            return 2
-        selected_checks = requested
+    known_names = {name for name, _fn in REGISTERED_CHECKS}
+    selected_checks, unknown_sel = _parse_check_names(args.checks, known_names)
+    excluded_checks, unknown_exc = _parse_check_names(args.exclude_checks, known_names)
+    unknown = sorted(set(unknown_sel) | set(unknown_exc))
+    if unknown:
+        print(f"Unknown check(s): {', '.join(unknown)}", file=sys.stderr)
+        return 2
 
     min_severity = Severity(args.severity.upper())
-    findings = filter_findings(run_all_checks(selected=selected_checks), min_severity)
+    findings = filter_findings(
+        run_all_checks(selected=selected_checks, excluded=excluded_checks),
+        min_severity,
+    )
 
     if args.summary_only:
         rendered = format_summary(findings)
