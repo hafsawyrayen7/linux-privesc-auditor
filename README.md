@@ -29,6 +29,7 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │       ├── capabilities.py  # Scan binaries for elevated Linux capabilities
 │       ├── container_nfs.py # Check docker/lxd groups and NFS no_root_squash
 │       ├── cron_audit.py    # Check /etc/crontab & /etc/cron.d/* for PrivEsc risks
+│       ├── defense_status.py # Summarize AppArmor / SELinux MAC status
 │       ├── env_secrets.py   # Detect exposed secrets in env vars (masked)
 │       ├── hosts_audit.py   # Check /etc/hosts permissions & custom mappings
 │       ├── init_scripts.py  # Check writable /etc/rc.local and /etc/init.d/*
@@ -37,6 +38,7 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │       ├── kernel_hardening.py  # Check ASLR, dmesg_restrict, and ptrace_scope
 │       ├── ld_preload_audit.py  # Check ld.so.preload & ld.so.conf* hijacking
 │       ├── lib_hijack.py    # Check writable Python sys.path library dirs
+│       ├── logrotate_audit.py # Check logrotate configs & writable log dirs
 │       ├── mount_audit.py   # Audit /proc/mounts & /etc/fstab credentials
 │       ├── network_services.py  # Enumerate localhost-only listening TCP ports
 │       ├── os_release.py    # Identify Linux distro & release from os-release
@@ -70,7 +72,9 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │   ├── test_mitre_links.py      # MITRE ATT&CK URL and report link tests
 │   ├── test_ipc_lib_csv.py      # Socket, Python lib hijack, and CSV tests
 │   ├── test_pam_proc_os.py      # PAM/NSS, root process, and os-release tests
-│   └── test_exclude_checks.py   # CLI --exclude-checks filtering tests
+│   ├── test_exclude_checks.py   # CLI --exclude-checks filtering tests
+│   └── test_logrotate_and_defense.py # Logrotate and MAC defense status tests
+├── CHANGELOG.md
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── Makefile
