@@ -6,6 +6,7 @@ from privesc_auditor.checks.account_audit import run_account_checks
 from privesc_auditor.checks.capabilities import run_capability_checks
 from privesc_auditor.checks.container_nfs import run_container_nfs_checks
 from privesc_auditor.checks.cron_audit import run_cron_checks
+from privesc_auditor.checks.defense_status import run_defense_status_checks
 from privesc_auditor.checks.env_secrets import run_env_secret_checks
 from privesc_auditor.checks.hosts_audit import run_hosts_checks
 from privesc_auditor.checks.init_scripts import run_init_script_checks
@@ -14,6 +15,7 @@ from privesc_auditor.checks.ipc_sockets import run_ipc_socket_checks
 from privesc_auditor.checks.kernel_hardening import run_kernel_hardening_checks
 from privesc_auditor.checks.ld_preload_audit import run_ld_preload_checks
 from privesc_auditor.checks.lib_hijack import run_lib_hijack_checks
+from privesc_auditor.checks.logrotate_audit import run_logrotate_checks
 from privesc_auditor.checks.mount_audit import run_mount_checks
 from privesc_auditor.checks.network_services import run_network_service_checks
 from privesc_auditor.checks.os_release import run_os_release_checks
@@ -61,6 +63,8 @@ REGISTERED_CHECKS: tuple[tuple[str, Callable[[], list[Finding]]], ...] = (
     ("pam_nss_audit", run_pam_nss_checks),
     ("process_audit", run_process_checks),
     ("os_release", run_os_release_checks),
+    ("logrotate_audit", run_logrotate_checks),
+    ("defense_status", run_defense_status_checks),
 )
 
 
