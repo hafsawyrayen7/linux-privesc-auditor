@@ -8,6 +8,7 @@ from privesc_auditor import __version__
 from privesc_auditor.checks import REGISTERED_CHECKS, run_all_checks
 from privesc_auditor.models import Finding, Severity
 from privesc_auditor.reporter import (
+    deduplicate_findings,
     format_csv,
     format_html,
     format_json,
@@ -76,6 +77,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Print only the severity count summary instead of full findings.",
     )
     parser.add_argument(
+        "--dedupe",
+        action="store_true",
+        help="Deduplicate findings that share identical check_id and evidence.",
+    )
+    parser.add_argument(
         "--severity",
         choices=("info", "low", "medium", "high", "critical"),
         default="info",
@@ -128,6 +134,8 @@ def main(argv: list[str] | None = None) -> int:
         run_all_checks(selected=selected_checks, excluded=excluded_checks),
         min_severity,
     )
+    if args.dedupe:
+        findings = deduplicate_findings(findings)
 
     if args.summary_only:
         rendered = format_summary(findings)
