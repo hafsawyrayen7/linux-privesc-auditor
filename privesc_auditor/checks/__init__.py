@@ -23,6 +23,8 @@ from privesc_auditor.checks.pam_nss_audit import run_pam_nss_checks
 from privesc_auditor.checks.path_hijack import run_path_hijack_checks
 from privesc_auditor.checks.permissions import run_permission_checks
 from privesc_auditor.checks.process_audit import run_process_checks
+from privesc_auditor.checks.profile_audit import run_profile_checks
+from privesc_auditor.checks.scheduled_dirs import run_scheduled_dir_checks
 from privesc_auditor.checks.screen_polkit import run_polkit_checks
 from privesc_auditor.checks.ssh_audit import run_ssh_checks
 from privesc_auditor.checks.sudo_audit import run_sudo_checks
@@ -65,6 +67,8 @@ REGISTERED_CHECKS: tuple[tuple[str, Callable[[], list[Finding]]], ...] = (
     ("os_release", run_os_release_checks),
     ("logrotate_audit", run_logrotate_checks),
     ("defense_status", run_defense_status_checks),
+    ("profile_audit", run_profile_checks),
+    ("scheduled_dirs", run_scheduled_dir_checks),
 )
 
 
