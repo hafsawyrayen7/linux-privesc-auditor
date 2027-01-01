@@ -18,6 +18,18 @@ SEVERITY_ORDER: dict[Severity, int] = {
 }
 
 
+def deduplicate_findings(findings: list[Finding]) -> list[Finding]:
+    """Remove duplicate findings sharing the same (check_id, evidence) pair."""
+    seen: set[tuple[str, str]] = set()
+    unique: list[Finding] = []
+    for finding in findings:
+        key = (finding.check_id, finding.evidence)
+        if key not in seen:
+            seen.add(key)
+            unique.append(finding)
+    return unique
+
+
 def sort_findings_by_severity(findings: list[Finding]) -> list[Finding]:
     """Return findings sorted from CRITICAL down to INFO."""
     return sorted(findings, key=lambda f: (SEVERITY_ORDER[f.severity], f.check_id))
