@@ -46,6 +46,8 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │       ├── path_hijack.py   # Check $PATH for '.' or writable directories
 │       ├── permissions.py   # Check sensitive file permissions (/etc/passwd, etc.)
 │       ├── process_audit.py # Check UID 0 processes for writable binaries
+│       ├── profile_audit.py # Check writable /etc/profile & /etc/profile.d/*
+│       ├── scheduled_dirs.py # Check writable /etc/cron.{hourly,daily,...}
 │       ├── screen_polkit.py # Audit pkexec SUID and Polkit rule directories
 │       ├── ssh_audit.py     # Audit ~/.ssh key permissions and sshd_config
 │       ├── sudo_audit.py    # Audit non-interactive sudo -n -l rules
@@ -73,7 +75,8 @@ A lightweight, zero-dependency Python 3 security auditing tool that enumerates c
 │   ├── test_ipc_lib_csv.py      # Socket, Python lib hijack, and CSV tests
 │   ├── test_pam_proc_os.py      # PAM/NSS, root process, and os-release tests
 │   ├── test_exclude_checks.py   # CLI --exclude-checks filtering tests
-│   └── test_logrotate_and_defense.py # Logrotate and MAC defense status tests
+│   ├── test_logrotate_and_defense.py # Logrotate and MAC defense status tests
+│   └── test_profiles_and_sched.py    # Shell profiles, cron dirs, and dedupe tests
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
 ├── LICENSE
@@ -96,7 +99,7 @@ Show only `HIGH` and `CRITICAL` findings:
 
 ```bash
 python3 -m privesc_auditor.cli --format terminal --severity high
-python3 -m privesc_auditor.cli --summary-only
+python3 -m privesc_auditor.cli --summary-only --dedupe
 ```
 
 Generate a Markdown or HTML report:
