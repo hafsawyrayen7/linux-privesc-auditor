@@ -26,6 +26,7 @@ class Finding:
     evidence: str
     remediation: str
     references: tuple[str, ...] = field(default_factory=tuple)
+    tags: tuple[str, ...] = field(default_factory=tuple)
 
     @property
     def mitre_url(self) -> str:
@@ -45,4 +46,5 @@ class Finding:
             "evidence": self.evidence,
             "remediation": self.remediation,
             "references": list(self.references),
+            "tags": list(self.tags),
         }
